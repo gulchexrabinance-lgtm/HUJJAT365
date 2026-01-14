@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hujjatlar Markazi</title>
+  <style>
+    :root{--bg:#0b1220;--card:#111a2e;--text:#e9eefc;--muted:#9aa6c3;--accent:#4f8cff;}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+    body{margin:0;background:linear-gradient(180deg,#081022, #0b1220);color:var(--text);}
+    header{position:sticky;top:0;background:rgba(11,18,32,.85);backdrop-filter: blur(10px);border-bottom:1px solid rgba(255,255,255,.08);}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px;}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;}
+    .brand{display:flex;gap:10px;align-items:center;}
+    .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#9b6bff);}
+    .brand h1{font-size:18px;margin:0;}
+    .btn{background:var(--accent);border:none;color:white;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.18)}
+    .hero{padding:28px 0 10px}
+    .hero h2{margin:0 0 8px;font-size:28px}
+    .hero p{margin:0;color:var(--muted)}
+    .search{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+    input, select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--text);padding:10px 12px;border-radius:12px;outline:none}
+    input{flex:1;min-width:240px}
+    main{padding:18px 0 40px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:600px){.grid{grid-template-columns:1fr}}
+    .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px}
+    .tag{display:inline-block;font-size:12px;color:#cfe1ff;background:rgba(79,140,255,.18);border:1px solid rgba(79,140,255,.3);padding:4px 8px;border-radius:999px}
+    .card h3{margin:10px 0 6px;font-size:16px}
+    .meta{color:var(--muted);font-size:13px;margin:0 0 10px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    footer{color:var(--muted);border-top:1px solid rgba(255,255,255,.08)}
+    /* modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+    .modal.open{display:flex}
+    .panel{max-width:800px;width:100%;background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px}
+    .panel h3{margin:0 0 6px}
+    .doc{white-space:pre-wrap;line-height:1.5;color:#e7ecff;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);padding:12px;border-radius:14px}
+    .panel .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    a{color:#bcd3ff}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Hujjatlar Markazi</h1>
+        <div style="color:var(--muted);font-size:12px">Hujjat shablonlari • Ariza • Shartnoma</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" onclick="alert('Demo: keyin login qo‘shamiz')">Kirish</button>
+      <button class="btn" onclick="alert('Demo: keyin ro‘yxatdan o‘tish qo‘shamiz')">Ro‘yxatdan o‘tish</button>
+    </div>
+  </div>
+</header>
+
+<section class="wrap hero">
+  <h2>Kerakli hujjatni tez toping va yuklab oling</h2>
+  <p>Hujjat 24 uslubidagi demo: qidiruv, kategoriya, hujjatni ko‘rish va “yuklab olish”.</p>
+
+  <div class="search">
+    <input id="q" placeholder="Masalan: Ariza, Shartnoma, Buyruq..." oninput="render()" />
+    <select id="cat" onchange="render()">
+      <option value="all">Barchasi</option>
+      <option value="ariza">Ariza</option>
+      <option value="shartnoma">Shartnoma</option>
+      <option value="buyruq">Buyruq</option>
+      <option value="boshqa">Boshqa</option>
+    </select>
+    <button class="btn" onclick="render()">Qidirish</button>
+  </div>
+</section>
+
+<main class="wrap">
+  <div id="list" class="grid"></div>
+</main>
+
+<footer>
+  <div class="wrap" style="padding:18px 16px">
+    © 2026 Hujjatlar Markazi — demo loyiha. <span style="margin-left:8px">Bog‘lanish: <a href="#">@admin</a></span>
+  </div>
+</footer>
+
+<div id="modal" class="modal" onclick="if(event.target.id==='modal') closeModal()">
+  <div class="panel">
+    <div class="topbar">
+      <div>
+        <h3 id="mTitle"></h3>
+        <div id="mMeta" class="meta"></div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" onclick="closeModal()">Yopish</button>
+        <button class="btn" onclick="downloadTxt()">Yuklab olish</button>
+      </div>
+    </div>
+    <div id="mDoc" class="doc"></div>
+  </div>
+</div>
+
+<script>
+  const docs = [
+    {id:1, cat:'ariza', title:'Ishga qabul qilish bo‘yicha ariza', desc:'Ishga kirish uchun oddiy ariza shabloni', updated:'2026-01-10',
+      body:`KIMGA: ____________________________\nKIMDAN: ___________________________\n\nARIZA\n\nMen ____________________________ (F.I.Sh) sizdan meni ____________________ lavozimiga ishga qabul qilishingizni so‘rayman.\n\nSana: ____/____/______\nImzo: ________________`},
+    {id:2, cat:'shartnoma', title:'Ijara shartnomasi (oddiy)', desc:'Uy/joy ijarasi uchun qisqa shartnoma', updated:'2026-01-08',
+      body:`IJARA SHARTNOMASI\n\n1. Tomonlar: Ijaraga beruvchi ____________ va Ijarachi ____________.\n2. Ijara obyekti: ________________________.\n3. Muddat: ____________.\n4. To‘lov: ____________.\n5. Tomonlarning majburiyatlari: ...\n\nSana: ____/____/______\nTomonlar imzosi: ____________ / ____________`},
+    {id:3, cat:'buyruq', title:'Xizmat safariga yuborish buyrug‘i', desc:'Tashkilot ichki buyrug‘i shabloni', updated:'2026-01-05',
+      body:`BUYRUQ\n\n__________ (tashkilot nomi)\nBuyruq № ____\n\nMavzu: Xizmat safariga yuborish\n\n1. ____________________ (F.I.Sh) ____ kun muddatga ____________________ manziliga xizmat safariga yuborilsin.\n2. Xarajatlar belgilangan tartibda qoplanadi.\n\nRahbar: ________________\nSana: ____/____/______`},
+    {id:4, cat:'boshqa', title:'Ishonchnoma (oddiy)', desc:'Oddiy ishonchnoma shabloni', updated:'2025-12-29',
+      body:`ISHONCHNOMA\n\nMen __________________ (F.I.Sh) pasport: ____________\n__________________ (F.I.Sh) ga __________________ ishini bajarish uchun ishonch bildiraman.\n\nSana: ____/____/______\nImzo: ________________`}
+  ];
+
+  let current = null;
+
+  function render(){
+    const q = document.getElementById('q').value.toLowerCase().trim();
+    const cat = document.getElementById('cat').value;
+    const filtered = docs.filter(d=>{
+      const okCat = (cat==='all') || d.cat===cat;
+      const okQ = !q || (d.title.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
+      return okCat && okQ;
+    });
+
+    const list = document.getElementById('list');
+    list.innerHTML = filtered.map(d=>`
+      <div class="card">
+        <span class="tag">${labelCat(d.cat)}</span>
+        <h3>${d.title}</h3>
+        <p class="meta">${d.desc}</p>
+        <p class="meta">Yangilangan: ${d.updated}</p>
+        <div class="row">
+          <button class="btn ghost" onclick="openDoc(${d.id})">Ko‘rish</button>
+          <button class="btn" onclick="quickDownload(${d.id})">Yuklab olish</button>
+        </div>
+      </div>
+    `).join('') || `<div class="card" style="grid-column:1/-1">Hech narsa topilmadi.</div>`;
+  }
+
+  function labelCat(cat){
+    return ({ariza:'Ariza', shartnoma:'Shartnoma', buyruq:'Buyruq', boshqa:'Boshqa'})[cat] || 'Boshqa';
+  }
+
+  function openDoc(id){
+    current = docs.find(x=>x.id===id);
+    document.getElementById('mTitle').textContent = current.title;
+    document.getElementById('mMeta').textContent = `${labelCat(current.cat)} • Yangilangan: ${current.updated}`;
+    document.getElementById('mDoc').textContent = current.body;
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal(){
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  function downloadTxt(){
+    if(!current) return;
+    const blob = new Blob([current.body], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = current.title.replaceAll(' ','_') + '.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function quickDownload(id){
+    current = docs.find(x=>x.id===id);
+    downloadTxt();
+  }
+
+  render();
+</script>
+</body>
+</html>
